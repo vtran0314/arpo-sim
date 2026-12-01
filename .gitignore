@@ -15,3 +15,6 @@ ws/src/arpo/*/log/
 *.pyo
 # Docker environment variables (may contain secrets)
 .env
+
+*.zip
+*.zip:Zone.Identifier
