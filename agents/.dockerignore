@@ -1,1 +1,4 @@
 #For Ignoring Changes from dockerfile
+
+ws/
+*.swp

@@ -1,0 +1,42 @@
+# Python agents (PyTorch) container for Windows / WSL2.
+# Run from this folder:  docker compose -f docker-compose-window.yml up -d --build
+services:
+  agents:
+    build:
+      context: .
+      args:
+        # ROS on: ROS base image + ROS_ONLINE=true. ROS off: ubuntu:24.04 + false.
+        OS_VERSION: ${OS_VERSION:-osrf/ros:lyrical-desktop}
+        ROS_ONLINE: ${ROS_ONLINE:-false}
+        ROS_DISTRO: lyrical
+        # CUDA=false for a machine without an NVIDIA GPU (installs CPU-only PyTorch)
+        CUDA: ${CUDA:-false}
+        HOST_UID: ${HOST_UID:-1000}
+        HOST_GID: ${HOST_GID:-1000}
+    image: arpo-agents:lyrical
+    container_name: arpo-agents
+    network_mode: host
+    ipc: host
+    stdin_open: true
+    tty: true
+    environment:
+      # Must match the sim machine for the agents to see its topics.
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
+      # SUBNET (not LOCALHOST): the sim runs on a different device.
+      - ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET
+      # WSLg display (matplotlib / OpenCV windows)
+      - DISPLAY=${DISPLAY:-:0}
+      - WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-wayland-0}
+      - XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir
+      - PULSE_SERVER=/mnt/wslg/PulseServer
+      # WSL GPU driver libs (libcuda.so) for PyTorch CUDA
+      - LD_LIBRARY_PATH=/usr/lib/wsl/lib
+      - QT_QPA_PLATFORM=xcb
+      - QT_X11_NO_MITSHM=1
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - /mnt/wslg:/mnt/wslg
+      - /usr/lib/wsl:/usr/lib/wsl
+      - ./ws:/home/dev/ws
+    devices:
+      - /dev/dxg:/dev/dxg

@@ -1,0 +1,43 @@
+# Python agents (PyTorch) container for Jetson Orin Nano.
+# Targets JetPack 7.2 host (Jetson Linux r39.2, CUDA 13.2). Check with: cat /etc/nv_tegra_release
+# The container runs ROS 2 Lyrical on Ubuntu 26.04 / Python 3.14, independent of the host OS.
+# JetPack 7 runs standard arm64 (SBSA) CUDA, so this uses a stock Ubuntu/ROS base
+# and PyTorch's official CUDA 13.2 wheels instead of Jetson-specific images.
+# Needs nvidia-container-toolkit for runtime: nvidia.
+# Run from this folder:  docker compose -f docker-compose-jetson.yml up -d --build
+services:
+  agents:
+    build:
+      context: .
+      args:
+        # ROS on (default): ROS 2 Lyrical, matching the sim.
+        # ROS off: OS_VERSION=ubuntu:26.04 ROS_ONLINE=false
+        OS_VERSION: ${OS_VERSION:-ros:lyrical-ros-base}
+        ROS_ONLINE: ${ROS_ONLINE:-true}
+        ROS_DISTRO: ${ROS_DISTRO:-lyrical}
+        # CUDA=false for a machine without an NVIDIA GPU (installs CPU-only PyTorch)
+        CUDA: ${CUDA:-true}
+        TORCH_INDEX_URL: ${TORCH_INDEX_URL:-https://download.pytorch.org/whl/cu132}
+        HOST_UID: ${HOST_UID:-1000}
+        HOST_GID: ${HOST_GID:-1000}
+    image: arpo-agents:jetson
+    container_name: arpo-agents
+    runtime: nvidia
+    # Non-root user "dev" needs the video group to access the Jetson GPU devices
+    group_add:
+      - video
+    network_mode: host
+    ipc: host
+    stdin_open: true
+    tty: true
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=all
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
+      - ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET
+      # Display on the Jetson's monitor (run `xhost +local:` on the Jetson first)
+      - DISPLAY=${DISPLAY:-:0}
+      - QT_X11_NO_MITSHM=1
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - ./ws:/home/dev/ws
