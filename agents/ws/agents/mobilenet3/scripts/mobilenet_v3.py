@@ -337,25 +337,25 @@ if __name__ == "__main__":
                     "for multi-modal scenario (drone vs bird classification).")
     parser.add_argument("mode", choices=["train", "benchmark", "predict"],
                         help="train a model, benchmark a trained one, or predict images")
-    parser.add_argument("-n", "--name", type=str, default="mobilenet_v3", help="Name of agent")
+    parser.add_argument("-n", "--name", type=str, default="mobilenet_v3", help="Name of agent (Default: mobilenet_v3)")
     parser.add_argument("-w", "--weights", default="imagenet",
                         help="'imagenet' (default, pretrained start), 'none' (random start), "
                              "or a .pth checkpoint saved by this script")
     parser.add_argument("-a", "--arch", choices=list(ARCHS), default="small",
-                        help="MobileNetV3 size: small (faster, good for Jetson) or large")
+                        help="MobileNetV3 size: small(default) (faster, good for Jetson) or large")
     parser.add_argument("-v", "--verbose", action="store_true", help="Debugging flag for logging")
     parser.add_argument("-d", "--dataset", type=Path, help="Path to dataset (train / benchmark)")
     parser.add_argument("-i", "--image", type=Path, help="Image or folder of images (predict)")
     parser.add_argument("-e", "--epochs", type=int, default=10)
     parser.add_argument("-b", "--batch-size", type=int, default=32)
-    parser.add_argument("--lr", type=float, default=1e-3, help="Learning rate")
+    parser.add_argument("--lr", type=float, default=1e-3, help="Learning rate (default:1e-3)")
     parser.add_argument("--val-split", type=float, default=0.2,
-                        help="Fraction held out for validation when the dataset has no train/val folders")
-    parser.add_argument("--image-size", type=int, default=224)
-    parser.add_argument("--workers", type=int, default=2, help="Data loading processes")
-    parser.add_argument("--seed", type=int, default=42)
+                        help="Fraction held out for validation when the dataset has no train/val folders (default: 0.2)")
+    parser.add_argument("--image-size", type=int, default=224, help="Size of image resolution in px (default:224)")
+    parser.add_argument("--workers", type=int, default=2, help="Data loading processes (default:2)")
+    parser.add_argument("--seed", type=int, default=42, help="Seed of training (default:42)")
     parser.add_argument("-o", "--output", type=Path, default=Path("runs/mobilenet_v3"),
-                        help="Where checkpoints and plots are saved")
+                        help="Where checkpoints and plots are saved (default:runs/mobilenet_v3)")
     args = parser.parse_args()
 
     # Checks the inputs each mode needs exist

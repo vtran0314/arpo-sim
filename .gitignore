@@ -18,4 +18,5 @@ ws/src/arpo/*/log/
 
 # Data files
 data/
-agent/ws/data/
+agents/ws/data/
+agents/ws/agents/mobilenet3/scripts/runs/
