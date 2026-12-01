@@ -41,3 +41,5 @@ services:
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix
       - ./ws:/home/dev/ws
+      # Shared datasets (arpo-sim/data), read-only
+      - ../data:/home/dev/data:ro

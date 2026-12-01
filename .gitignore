@@ -16,5 +16,6 @@ ws/src/arpo/*/log/
 # Docker environment variables (may contain secrets)
 .env
 
-*.zip
-*.zip:Zone.Identifier
+# Data files
+data/
+agent/ws/data/
