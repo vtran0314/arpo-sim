@@ -74,6 +74,22 @@ def generate_launch_description():
             ],
         ),
 
+        Node(
+            package='tf2_ros',
+            executable='static_transform_publisher',
+            name='camera_tf_publisher',
+            arguments=[
+                '--x', '10.0',
+                '--y', '0.5',
+                '--z', '0.1',
+                '--roll', '0.0',
+                '--pitch', '0.0',
+                '--yaw', '3.14159',
+                '--frame-id', 'world',
+                '--child-frame-id', 'ground_camera/link/camera',
+            ],
+        ),
+
         # Static TF: world → map (identity)
         # FastSwarmSim publishes all drone data (path, pose, TF) in the "map"
         # frame. Without this link, RViz cannot connect the drone TF subtree
