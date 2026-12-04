@@ -12,6 +12,7 @@ list(PREPEND CMAKE_PREFIX_PATH
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(geometry_msgs REQUIRED)
+find_package(std_msgs REQUIRED)
 find_package(gz-transport REQUIRED)
 find_package(gz-msgs REQUIRED)
 
@@ -22,7 +23,14 @@ target_link_libraries(pose_bridge
   gz-transport::core
   gz-msgs::gz-msgs)
 
-install(TARGETS pose_bridge
+add_executable(radar_relay ${CMAKE_CURRENT_SOURCE_DIR}/src/radar_relay_node.cpp)
+target_link_libraries(radar_relay
+  rclcpp::rclcpp
+  ${std_msgs_TARGETS}
+  gz-transport::core
+  gz-msgs::gz-msgs)
+
+install(TARGETS pose_bridge radar_relay
   DESTINATION lib/${PROJECT_NAME})
 
 install(DIRECTORY launch config

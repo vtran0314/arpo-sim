@@ -16,3 +16,4 @@
   gz_type_name: gz.msgs.CameraInfo
   direction: GZ_TO_ROS
 
+

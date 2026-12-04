@@ -44,13 +44,22 @@ def generate_launch_description():
 
         OpaqueFunction(function=make_pose_bridges),
 
-        # Lidar bridge (Gazebo Transport → ROS2) — shared, not per-drone
+        # Lidar/camera bridge (Gazebo Transport → ROS2) — shared, not per-drone
         Node(
             package='ros_gz_bridge',
             executable='parameter_bridge',
             name='lidar_bridge',
             output='screen',
             parameters=[{'config_file': config}],
+        ),
+
+        # Radar bridge: gz.msgs.Float_V → std_msgs/Float32MultiArray
+        # (ros_gz_bridge has no template specialization for this pair)
+        Node(
+            package='arpo_gz_bridge',
+            executable='radar_relay',
+            name='radar_relay',
+            output='screen',
         ),
 
         # Static TF: world → lidar_3d_v2/link/lidar

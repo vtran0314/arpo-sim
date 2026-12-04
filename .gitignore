@@ -5,6 +5,9 @@ ws/install/
 ws/log/
 
 # Build artifacts inside arpo package directories
+ws/src/arpo/build/
+ws/src/arpo/install/
+ws/src/arpo/log/
 ws/src/arpo/*/build/
 ws/src/arpo/*/install/
 ws/src/arpo/*/log/

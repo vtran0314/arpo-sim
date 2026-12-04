@@ -74,5 +74,23 @@
       </link>
     </model>
 
+    <!-- Radar sensor — static placeholder at 1 m above origin.
+         The plugin reads this model's ECS pose each step and publishes
+         gz.msgs.Float_V on /radar/ranges (bridged to ROS2 by arpo_gz_bridge). -->
+    <model name="radar_sensor">
+      <static>true</static>
+      <pose>0 0 1 0 0 0</pose>
+      <link name="link">
+        <visual name="visual">
+          <geometry><box><size>0.1 0.1 0.05</size></box></geometry>
+        </visual>
+      </link>
+      <plugin filename="libRadarPlugin.so" name="radarays::RadarPlugin">
+        <mesh_uri>/usr/local/share/radarays_plugin/meshes/floor.obj</mesh_uri>
+        <topic>/radar/ranges</topic>
+        <update_hz>20</update_hz>
+      </plugin>
+    </model>
+
   </world>
 </sdf>
