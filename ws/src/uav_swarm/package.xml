@@ -3,28 +3,33 @@
 <package format="3">
   <name>uav_swarm</name>
   <version>0.0.0</version>
-  <description>Keyboard interface and autonomous pathing for a PX4 UAV swarm</description>
+  <description>Keyboard interface, autonomous pathing, and target scenario generation for a PX4 UAV swarm</description>
   <maintainer email="dev@todo.todo">dev</maintainer>
   <license>TODO: License declaration</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
 
-  <!-- C++ pathing node -->
+  <!-- C++ nodes: uav_pathing_node, target_mover -->
   <depend>rclcpp</depend>
   <depend>geometry_msgs</depend>
   <depend>mavros_msgs</depend>
   <depend>uav_interface</depend>
 
-  <!-- Python keyboard interface -->
+  <!-- Python: keyboard interface, target_viz, scenario config subpackage -->
   <exec_depend>rclpy</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
 
   <!-- Launch file -->
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>fss_px4_sim</exec_depend>
+  <exec_depend>arpo_bringup</exec_depend>
 
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>
+  <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>python3-pytest</test_depend>
 
   <export>
     <build_type>ament_cmake</build_type>
