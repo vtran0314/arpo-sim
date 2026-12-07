@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<!--
+  target_marker — bright visibility marker for target drones.
+
+  A 0.6 m radius emissive-yellow sphere. Static (no physics), no collision.
+  Pose is driven externally by pose_bridge with z_offset so the marker
+  rides above the drone it's paired with. Toggle on/off at launch via
+  the enable_markers launch argument on target_scenario.launch.py.
+-->
+<sdf version="1.8">
+  <model name="target_marker">
+    <static>true</static>
+
+    <link name="link">
+      <visual name="sphere_visual">
+        <geometry>
+          <sphere><radius>0.6</radius></sphere>
+        </geometry>
+        <material>
+          <ambient>1.0 0.9 0.0 1</ambient>
+          <diffuse>1.0 0.9 0.0 1</diffuse>
+          <specular>1.0 1.0 0.5 1</specular>
+          <emissive>0.9 0.8 0.0 1</emissive>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

@@ -20,8 +20,9 @@ from pathlib import Path
 
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import (DeclareLaunchArgument, IncludeLaunchDescription,
-                            OpaqueFunction, SetEnvironmentVariable)
+from launch.actions import (DeclareLaunchArgument, ExecuteProcess,
+                            IncludeLaunchDescription, OpaqueFunction,
+                            SetEnvironmentVariable)
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
@@ -89,6 +90,56 @@ def _num_drones_from_config(context):
     scenario = ScenarioConfig.load_from_yaml(
         LaunchConfiguration('config').perform(context))
     return str(len(scenario.drones))
+
+
+def make_marker_actions(context):
+    """Spawn a bright marker above each drone, driven by a second pose_bridge.
+
+    Markers are a separate Gazebo model (target_marker) whose pose is set by
+    an extra pose_bridge instance per drone using a z_offset. Reuses the
+    existing pose_bridge executable with different parameters — no new code.
+    Entirely skipped when enable_markers is false.
+    """
+    scenario = ScenarioConfig.load_from_yaml(
+        LaunchConfiguration('config').perform(context))
+    world = LaunchConfiguration('world_name').perform(context)
+    rate = LaunchConfiguration('update_rate').perform(context)
+    marker_offset = float(LaunchConfiguration('marker_z_offset').perform(context))
+
+    models_dir = os.path.join(
+        get_package_share_directory('arpo_description'), 'models')
+    marker_sdf = os.path.join(models_dir, 'target_marker', 'model.sdf')
+
+    actions = []
+    for i, _spec in enumerate(scenario.drones, start=1):
+        marker_name = f'marker_uav{i}'
+        # Spawn a target_marker entity named marker_uavN. Pose is overwritten
+        # the moment the first pose arrives, so the initial pose is a throwaway.
+        actions.append(ExecuteProcess(
+            cmd=['gz', 'service', '-s', f'/world/{world}/create',
+                 '--reqtype', 'gz.msgs.EntityFactory',
+                 '--reptype', 'gz.msgs.Boolean',
+                 '--timeout', '5000',
+                 '--req', f'sdf_filename: "{marker_sdf}", name: "{marker_name}", '
+                          'pose: {position: {x: 0, y: 0, z: -100}}'],
+            output='log',
+        ))
+        # Launch a pose_bridge per marker, offset above the drone it tracks.
+        actions.append(Node(
+            package='arpo_gz_bridge',
+            executable='pose_bridge',
+            namespace=f'uav{i}',
+            name='marker_bridge',
+            output='log',
+            parameters=[{
+                'model_name': marker_name,
+                'world_name': world,
+                'update_rate_hz': float(rate),
+                'ros_topic': 'mavros/local_position/pose',
+                'z_offset': marker_offset,
+            }],
+        ))
+    return actions
 
 
 def make_included_launches(context):
@@ -160,6 +211,14 @@ def generate_launch_description():
             choices=['true', 'false'],
             description='Start FSS RViz. Default off for target scenarios (Gazebo suffices).'),
         DeclareLaunchArgument(
+            'enable_markers', default_value='true',
+            choices=['true', 'false'],
+            description='Spawn a bright emissive sphere above each drone for '
+                        'visibility. Toggle off for cleaner sensor data runs.'),
+        DeclareLaunchArgument(
+            'marker_z_offset', default_value='2.0',
+            description='Vertical offset (metres, ENU up) of marker above its drone.'),
+        DeclareLaunchArgument(
             'keyboard_in_xterm', default_value='false',
             choices=['true', 'false'],
             description='Open the keyboard interface in its own xterm.'),
@@ -179,4 +238,11 @@ def generate_launch_description():
         ),
 
         OpaqueFunction(function=make_target_movers),
+
+        # Visibility markers — one bright sphere above each drone,
+        # driven by an extra pose_bridge with z_offset.
+        OpaqueFunction(
+            function=make_marker_actions,
+            condition=IfCondition(LaunchConfiguration('enable_markers')),
+        ),
     ])
