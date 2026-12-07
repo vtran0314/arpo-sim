@@ -1,0 +1,43 @@
+# Default ARPO target scenario: 5 FSS drones with mixed roles.
+# Coordinates are ENU metres relative to the arpo world origin.
+# drone.id must match an FSS namespace (uav1..uavN); FSS spawns the drone,
+# target_mover streams scenario waypoints via MAVROS, PX4 flies smoothly.
+scenario:
+  name: "arpo_5_mixed"
+  world_name: "arpo"
+  target:
+    x: 0.0
+    y: 0.0
+    z: 30.0
+  spawn_region:
+    min: { x: -200.0, y: -200.0, z: 20.0 }
+    max: { x:  200.0, y:  200.0, z: 80.0 }
+  sim_tick_rate: 20.0
+  waypoint_tolerance: 1.0
+  # random_seed: 42   # uncomment for reproducible paths
+  drones:
+    - id: "uav1"
+      role: "friendly"
+      speed: { min: 2.0, max: 4.0 }
+      altitude: { min: 30.0, max: 60.0 }
+      on_finish: "hold"
+    - id: "uav2"
+      role: "adversarial"
+      speed: { min: 1.5, max: 5.0 }
+      altitude: { min: 15.0, max: 35.0 }
+      on_finish: "hold"
+    - id: "uav3"
+      role: "friendly"
+      speed: { min: 2.5, max: 4.5 }
+      altitude: { min: 40.0, max: 70.0 }
+      on_finish: "hold"
+    - id: "uav4"
+      role: "adversarial"
+      speed: { min: 1.0, max: 5.5 }
+      altitude: { min: 10.0, max: 25.0 }
+      on_finish: "loop"
+    - id: "uav5"
+      role: "friendly"
+      speed: { min: 2.0, max: 4.0 }
+      altitude: { min: 35.0, max: 55.0 }
+      on_finish: "hold"
