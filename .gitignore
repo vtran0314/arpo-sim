@@ -1,17 +1,15 @@
 # Workspace - cloned/built at runtime by entrypoint
 ws/src/FastSwarmSim/
-ws/build/
-ws/install/
-ws/log/
 
-# Build artifacts inside arpo package directories
-ws/src/arpo/*/build/
-ws/src/arpo/*/install/
-ws/src/arpo/*/log/
+# Ignore build artifacts at any directory level
+**/build/
+**/install/
+**/log/
 
 # Python bytecode
 **/__pycache__/
 *.pyc
 *.pyo
+
 # Docker environment variables (may contain secrets)
 .env
