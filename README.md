@@ -161,6 +161,9 @@ TF frames published: `world → lidar_3d_v2/link/lidar`, `world → ground_camer
 
 ## Repository structure
 
+Inside the package folder "src/", arpo, the sensor array package is separated from the Drone packages.
+FastSwarmSim is the drone behavior and modeling package. UAV Interface contains the communication data structures that interface between the drones and the controller. UAV Swarm is the package that contains the uav logic.
+
 ```
 .
 ├── Dockerfile                               # ROS 2 Lyrical + Gazebo Jetty image
@@ -174,7 +177,7 @@ TF frames published: `world → lidar_3d_v2/link/lidar`, `world → ground_camer
         ├── FastSwarmSim/                    # 3rd party — auto-cloned by entrypoint
         ├── uav_interface/                   # C++ service definitions (SetPathMode.srv)
         ├── uav_swarm/                       # Autonomous square-path node + keyboard interface
-        └── arpo/
+        └── arpo/ 
             ├── arpo_description/            # Gazebo model SDFs + meshes (drone, stadium, lidar, camera)
             ├── arpo_gazebo/                 # World SDF + Gazebo launch (spawns N drones, lidar, camera)
             ├── arpo_bringup/                # Top-level launch

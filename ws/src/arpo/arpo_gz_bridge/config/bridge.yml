@@ -17,3 +17,17 @@
   direction: GZ_TO_ROS
 
 
+# Radar (RadarPlugin, arpo_description/models/radar/model.sdf).
+# Polar image: rows = range cells, cols = azimuths; frame_id radar_link.
+- ros_topic_name: /radar/polar
+  gz_topic_name: /radar/polar
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: gz.msgs.Image
+  direction: GZ_TO_ROS
+
+# Returns above the plugin's points_threshold, as x/y/z/intensity in radar_link.
+- ros_topic_name: /radar/points
+  gz_topic_name: /radar/points
+  ros_type_name: sensor_msgs/msg/PointCloud2
+  gz_type_name: gz.msgs.PointCloudPacked
+  direction: GZ_TO_ROS

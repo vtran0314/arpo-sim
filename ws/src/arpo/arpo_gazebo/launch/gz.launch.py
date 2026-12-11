@@ -24,7 +24,7 @@ def spawn_drones(context, models_dir, wait_for_gazebo):
         ))
     return drones
 
-
+#Creates sensor models in field
 def make_spawn_actions(context):
     pkg_arpo_description = get_package_share_directory('arpo_description')
     models_dir = os.path.join(pkg_arpo_description, 'models')
@@ -45,15 +45,15 @@ def make_spawn_actions(context):
         output='screen',
     )
 
-    spawn_lidar = ExecuteProcess(
-        cmd=['gz', 'service', '-s', '/world/arpo/create',
-             '--reqtype', 'gz.msgs.EntityFactory',
-             '--reptype', 'gz.msgs.Boolean',
-             '--req', f'sdf_filename: "{models_dir}/lidar/model.sdf", '
-                      'pose: {position: {x: 10, y: 0, z: 0.1}}',
-             '--timeout', '5000'],
-        output='screen',
-    )
+#    spawn_lidar = ExecuteProcess(
+#        cmd=['gz', 'service', '-s', '/world/arpo/create',
+#             '--reqtype', 'gz.msgs.EntityFactory',
+#             '--reptype', 'gz.msgs.Boolean',
+#             '--req', f'sdf_filename: "{models_dir}/lidar/model.sdf", '
+#                      'pose: {position: {x: 10, y: 0, z: 0.1}}',
+#             '--timeout', '5000'],
+#        output='screen',
+#    )
    
     spawn_camera = ExecuteProcess(
         cmd=['gz', 'service', '-s', '/world/arpo/create',
@@ -65,6 +65,16 @@ def make_spawn_actions(context):
         output='screen',
     )
 
+    spawn_radar = ExecuteProcess(
+        cmd=['gz', 'service', '-s', '/world/arpo/create',
+             '--reqtype', 'gz.msgs.EntityFactory',
+             '--reptype', 'gz.msgs.Boolean',
+             '--req', f'sdf_filename: "{models_dir}/radar/model.sdf", '
+                      'name: "radar_sensor", '
+                      'pose: {position: {x: 0, y: 0, z: 1}}',
+             '--timeout', '5000'],
+        output='screen'
+    )
 
     drones = spawn_drones(context, models_dir, wait_for_gazebo)
 
@@ -89,7 +99,7 @@ def make_spawn_actions(context):
         RegisterEventHandler(
             OnProcessExit(
                 target_action=wait_for_gazebo,
-                on_exit=[spawn_stadium, spawn_lidar, spawn_camera] + drones,
+                on_exit=[spawn_stadium, spawn_radar, spawn_camera] + drones,
             )
         ),
     ]

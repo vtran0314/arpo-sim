@@ -1,5 +1,5 @@
 <?xml version="1.0" ?>
-<sdf version="1.6">
+<sdf version="1.6" xmlns:radarays="https://github.com/uos/radarays_ros">
   <model name="rgbd_camera">
     <static>true</static>
     <link name="link">
@@ -23,6 +23,8 @@
             <size>0.165 0.040 0.030</size>
           </box>
         </geometry>
+        <!-- Radar material: see the materials table in models/radar/model.sdf -->
+        <radarays:material>plastic</radarays:material>
       </collision>
       <collision name="collision_base">
         <pose>0 -0.010 0.00725 0 0 0</pose>
@@ -31,6 +33,8 @@
             <size>0.06 0.060 0.015</size>
           </box>
         </geometry>
+        <!-- Radar material: see the materials table in models/radar/model.sdf -->
+        <radarays:material>plastic</radarays:material>
       </collision>
       <visual name="visual">
         <geometry>

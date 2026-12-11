@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<sdf version="1.6">
+<sdf version="1.6" xmlns:radarays="https://github.com/uos/radarays_ros">
   <model name="gillette_stadium">
     <static>true</static>
     <link name="link">
@@ -17,6 +17,8 @@
             <uri>model://gillette_stadium/meshes/gillette_stadium.obj</uri>
           </mesh>
         </geometry>
+        <!-- Radar material: see the materials table in models/radar/model.sdf -->
+        <radarays:material>concrete</radarays:material>
       </collision>
     </link>
   </model>

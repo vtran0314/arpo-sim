@@ -5,9 +5,9 @@ ARG ROS_DISTRO=lyrical
 # vendored Gazebo to avoid gz-plugin SONAME mismatch.
 FROM nvidia/cuda:12.6.0-devel-ubuntu24.04 AS radar_builder
 
-ENV DEBIAN_FRONTEND=noninteractive
+ARG DEBIAN_FRONTEND=noninteractive
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update && apt-get install -y --no-install-recommends tzdata \
       build-essential cmake ninja-build git wget pkg-config \
       libtbb-dev libeigen3-dev libglfw3-dev libglm-dev libassimp-dev \
       libboost-dev libboost-filesystem-dev libboost-system-dev \
@@ -155,9 +155,9 @@ RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-reco
 
 # Copy radar CPU/Embree runtime libraries from radar_builder
 COPY --from=radar_builder /radar-stage/ /usr/local/lib/
-# Plugin and mesh assets come from plugin_builder (built against vendored gz)
+# Plugin comes from plugin_builder (built against vendored gz). It ray-traces
+# the live Gazebo world, so it ships no mesh assets.
 COPY --from=plugin_builder /usr/local/lib/libRadarPlugin.so /usr/local/lib/
-COPY --from=plugin_builder /usr/local/share/radarays_plugin/ /usr/local/share/radarays_plugin/
 RUN ldconfig
 
 # gz-sim will search this path for System plugins

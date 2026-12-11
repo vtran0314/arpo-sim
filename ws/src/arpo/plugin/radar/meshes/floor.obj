@@ -1,9 +1,0 @@
-# Floor plane: 20x20m centered at origin, z=0
-# Normal pointing up (+Z)
-v -10.0 -10.0 0.0
-v  10.0 -10.0 0.0
-v  10.0  10.0 0.0
-v -10.0  10.0 0.0
-vn  0.0  0.0  1.0
-f 1//1 2//1 3//1
-f 1//1 3//1 4//1

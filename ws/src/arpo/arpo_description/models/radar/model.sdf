@@ -1,0 +1,186 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+  <model name="radar">
+    <!--
+      Ground radar module built from meshes/Radar.dae.
+
+      Mesh facts (from the COLLADA file):
+        - units: metres, up axis: Z_UP, one geometry ("Radar"), grey material
+        - footprint 0.074 m (X) x 0.071 m (Y), centred on the mesh origin
+        - thickness 0.018 m: back plate at z = 0, antenna face at z = 0.018
+
+      Frame convention used here (also used by RadaRays / rmagine):
+        - model/link +X = radar boresight (where the beams point)
+        - model origin  = centre of the antenna face
+      So the mesh is pitched +90 deg (its +Z face turns to +X) and moved back
+      by its thickness, which puts the antenna face on the origin. To aim the
+      radar, set the <pose> of the model where it is included in a world.
+
+      static=true: a ground sensor station needs no physics.
+    -->
+    <static>true</static>
+
+    <link name="link">
+      <!-- Physics ignores this while the model is static. -->
+      <inertial>
+        <pose>-0.009 0 0 0 0 0</pose>
+        <mass>0.2</mass>
+        <inertia>
+          <ixx>1.7528e-4</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>9.667e-5</iyy>
+          <iyz>0</iyz>
+          <izz>8.942e-5</izz>
+        </inertia>
+      </inertial>
+
+      <!-- Box that bounds the mesh: depth along X, width Y, height Z -->
+      <collision name="collision">
+        <pose>-0.009 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.018 0.071 0.074</size>
+          </box>
+        </geometry>
+      </collision>
+
+      <visual name="visual">
+        <!-- pitch +90 deg: mesh +Z (antenna face) -> link +X;
+             x = -0.018 moves the face from x = +0.018 to x = 0 -->
+        <pose>-0.018 0 0 0 1.5708 0</pose>
+        <geometry>
+          <mesh>
+            <uri>model://radar/meshes/Radar.dae</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+
+    <!--
+      Port of radarays_ros (RadarCPU) that ray-traces the live Gazebo world
+
+      For each azimuth column the radar sends a cone of rays from this model's
+      origin around +X, follows them through up to <reflections> bounces
+      (Fresnel reflection/refraction by material), records the energy that
+      comes back by travel time, smears it with a denoising kernel and adds
+      ambient noise. Each column is scaled so its strongest return = <max>.
+
+      Output (gz-transport; arpo_gz_bridge bridges both to ROS 2):
+        <image_topic>   gz.msgs.Image mono8 polar image
+                        width  = azimuth samples (col 0 = min_deg, counter-clockwise)
+                        height = range cells     (row 0 = range min)
+        <points_topic>  gz.msgs.PointCloudPacked (x, y, z=0, intensity), one
+                        point per pixel >= <points_threshold>, in <frame_id>
+    -->
+
+    <plugin filename="libRadarPlugin.so" name="radarays::RadarPlugin">
+      <image_topic>/radar/polar</image_topic>
+      <points_topic>/radar/points</points_topic>
+      <!-- 0-255: dimmest pixel published as a point. The noise floor reaches
+           ~80; 85 keeps mostly real returns (tested: ~100 points/scan, 84 on a
+           2 m metal box at 23 m). -->
+      <points_threshold>85</points_threshold>
+      <frame_id>radar_link</frame_id>
+      <update_hz>10</update_hz>
+      <threads>0</threads>
+
+      <azimuth>
+        <min_deg>-45</min_deg>
+        <increment_deg>0.5</increment_deg>
+        <samples>180</samples>
+      </azimuth>
+
+      <!-- Image rows: (max - min) / resolution range cells.
+           max is 100 here (plugin default 50): from the stadium centre the
+           stands are 47 m (sidelines) to 68 m (end zones) away. -->
+      <range>
+        <min>0</min>
+        <max>100</max>
+        <resolution>0.05</resolution>
+      </range>
+
+      <!-- One cone of rays per column -->
+      <beam>
+        <width_deg>8</width_deg>
+        <samples>10</samples>
+        <!-- uniform | uniform_area | normal | sqrt_normal -->
+        <distribution>normal</distribution>
+        <p_in_cone>0.8</p_in_cone>
+        <reflections>4</reflections>
+      </beam>
+
+      <signal>
+        <!-- Brightest pixel of each column (0-255) -->
+        <max>120</max>
+        <energy_max>0.5</energy_max>
+        <!-- Echoes from later bounces along the outgoing path -->
+        <record_multi_reflection>true</record_multi_reflection>
+        <!-- Echoes from later bounces straight back to the radar -->
+        <record_multi_path>false</record_multi_path>
+        <multipath_threshold>0.5</multipath_threshold>
+        <!-- Smears each echo over neighbouring range cells -->
+        <denoising>
+          <!-- none | triangular | gaussian | maxwell_boltzmann -->
+          <type>triangular</type>
+          <!-- Kernel width in range cells -->
+          <width>50</width>
+          <!-- Peak position as a fraction of the width
+               (default 0.35 triangular, 0.5 gaussian, 0.4 maxwell_boltzmann) -->
+          <mode>0.35</mode>
+        </denoising>
+      </signal>
+
+      <!-- Speckle and a noise floor that falls off with range -->
+      <noise>
+        <!-- none | uniform | perlin -->
+        <type>perlin</type>
+        <at_signal_0>0.3</at_signal_0>
+        <at_signal_1>0.03</at_signal_1>
+        <!-- Floor: (energy_max - energy_min) * exp(-energy_loss * range) + energy_min -->
+        <energy_max>0.5</energy_max>
+        <energy_min>0.1</energy_min>
+        <energy_loss>0.05</energy_loss>
+        <perlin_scale_low>0.05</perlin_scale_low>
+        <perlin_scale_high>0.2</perlin_scale_high>
+        <perlin_p_low>0.9</perlin_p_low>
+      </noise>
+
+      <!--
+        Materials (no defaults: this table is the configuration).
+        Each <collision> picks one by name with
+          <radarays:material>name</radarays:material>
+        (declare xmlns:radarays="https://github.com/uos/radarays_ros" on that
+        file's <sdf> element). Collisions without a tag use <default_material>.
+
+        velocity  wave speed inside the material, m/ns. 0.3 = air (required;
+                  added with these values if missing). 0 = opaque: all energy
+                  reflects. In between: part of the energy passes through.
+        ambient   echo strength that does not depend on the hit angle
+        diffuse   echo strength that does depend on the hit angle
+        specular  how sharply that angle-dependent echo falls off away from a
+                  head-on hit (an exponent: 1 = broad, 3000 = only head-on)
+        (radarays_ros passes these to its shader as diffuse, specular factor
+        and specular exponent; the names are kept for compatibility.)
+
+        Values are starting points taken from radarays_ros configs and radar
+        wave speeds; tune them against real radar data.
+      -->
+      <materials>
+        <material name="air"      velocity="0.3"  ambient="1.0" diffuse="0.0" specular="1.0"/>
+        <material name="metal"    velocity="0.0"  ambient="1.0" diffuse="0.0" specular="1.0"/>
+        <material name="concrete" velocity="0.0"  ambient="1.0" diffuse="0.0" specular="3000.0"/>
+        <material name="glass"    velocity="0.03" ambient="1.0" diffuse="0.0" specular="100.0"/>
+        <material name="plastic"  velocity="0.17" ambient="1.0" diffuse="0.0" specular="1.0"/>
+        <material name="ground"   velocity="0.15" ambient="1.0" diffuse="0.0" specular="1.0"/>
+      </materials>
+      <!-- Required: material for collisions without a radarays:material tag -->
+      <default_material>concrete</default_material>
+
+      <!-- Models the radar should not see; repeat for each one.
+           This radar model is always left out.
+      <ignore_model>ground_plane</ignore_model>
+      -->
+    </plugin>
+  </model>
+</sdf>

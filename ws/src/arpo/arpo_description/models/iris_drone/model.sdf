@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<sdf version="1.6">
+<sdf version="1.6" xmlns:radarays="https://github.com/uos/radarays_ros">
   <model name="iris_drone">
     <static>true</static>
 
@@ -21,6 +21,8 @@
         <geometry>
           <box><size>0.47 0.47 0.11</size></box>
         </geometry>
+        <!-- Radar material: see the materials table in models/radar/model.sdf -->
+        <radarays:material>metal</radarays:material>
       </collision>
     </link>
 

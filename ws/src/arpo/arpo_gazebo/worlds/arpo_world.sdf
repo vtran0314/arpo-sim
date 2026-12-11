@@ -8,7 +8,7 @@
     SceneBroadcaster — streams the world state to the GUI over gz-transport.
     UserCommands     — enables runtime model spawning via gz service /world/.../create.
 -->
-<sdf version="1.8">
+<sdf version="1.8" xmlns:radarays="https://github.com/uos/radarays_ros">
   <world name="arpo">
 
     <!-- ── System plugins ──────────────────────────────────────────────── -->
@@ -58,6 +58,8 @@
               <size>1000 1000</size>
             </plane>
           </geometry>
+          <!-- Radar material: see the materials table in models/radar/model.sdf -->
+          <radarays:material>ground</radarays:material>
         </collision>
         <visual name="visual">
           <geometry>
@@ -73,24 +75,5 @@
         </visual>
       </link>
     </model>
-
-    <!-- Radar sensor — static placeholder at 1 m above origin.
-         The plugin reads this model's ECS pose each step and publishes
-         gz.msgs.Float_V on /radar/ranges (bridged to ROS2 by arpo_gz_bridge). -->
-    <model name="radar_sensor">
-      <static>true</static>
-      <pose>0 0 1 0 0 0</pose>
-      <link name="link">
-        <visual name="visual">
-          <geometry><box><size>0.1 0.1 0.05</size></box></geometry>
-        </visual>
-      </link>
-      <plugin filename="libRadarPlugin.so" name="radarays::RadarPlugin">
-        <mesh_uri>/usr/local/share/radarays_plugin/meshes/floor.obj</mesh_uri>
-        <topic>/radar/ranges</topic>
-        <update_hz>20</update_hz>
-      </plugin>
-    </model>
-
   </world>
 </sdf>

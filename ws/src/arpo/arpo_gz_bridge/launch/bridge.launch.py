@@ -44,59 +44,15 @@ def generate_launch_description():
 
         OpaqueFunction(function=make_pose_bridges),
 
-        # Lidar/camera bridge (Gazebo Transport → ROS2) — shared, not per-drone
+        # Sensor bridge (Gazebo Transport → ROS2) — shared, not per-drone.
+        # Topics are listed in config/bridge.yml: lidar, camera, and the radar's
+        # polar image (/radar/polar) and point cloud (/radar/points).
         Node(
             package='ros_gz_bridge',
             executable='parameter_bridge',
-            name='lidar_bridge',
+            name='sensor_bridge',
             output='screen',
             parameters=[{'config_file': config}],
-        ),
-
-        # Radar bridge: gz.msgs.Float_V → std_msgs/Float32MultiArray
-        # (ros_gz_bridge has no template specialization for this pair)
-        Node(
-            package='arpo_gz_bridge',
-            executable='radar_relay',
-            name='radar_relay',
-            output='screen',
-        ),
-
-        # Static TF: world → lidar_3d_v2/link/lidar
-        # The lidar is spawned at (x=10, y=0, z=0) in gz.launch.py; the sensor
-        # sits 0.15 m above the model origin (see lidar/model.sdf sensor pose).
-        # Without this transform RViz cannot locate the point cloud in world space.
-        Node(
-            package='tf2_ros',
-            executable='static_transform_publisher',
-            name='lidar_tf_publisher',
-            output='screen',
-            arguments=[
-                '--x',          '1.0',
-                '--y',          '0.0',
-                '--z',          '0.15',
-                '--roll',       '0.0',
-                '--pitch',      '0.0',
-                '--yaw',        '0.0',
-                '--frame-id',   'world',
-                '--child-frame-id', 'lidar_3d_v2/link/lidar',
-            ],
-        ),
-
-        Node(
-            package='tf2_ros',
-            executable='static_transform_publisher',
-            name='camera_tf_publisher',
-            arguments=[
-                '--x', '10.0',
-                '--y', '0.5',
-                '--z', '0.1',
-                '--roll', '0.0',
-                '--pitch', '0.0',
-                '--yaw', '3.14159',
-                '--frame-id', 'world',
-                '--child-frame-id', 'ground_camera/link/camera',
-            ],
         ),
 
         # Static TF: world → map (identity)
@@ -118,6 +74,65 @@ def generate_launch_description():
                 '--yaw',        '0.0',
                 '--frame-id',   'world',
                 '--child-frame-id', 'map',
+            ],
+        ),
+
+        # Static TF: world → lidar_3d_v2/link/lidar
+        # The lidar is spawned at (x=10, y=0, z=0) in gz.launch.py; the sensor
+        # sits 0.15 m above the model origin (see lidar/model.sdf sensor pose).
+        # Without this transform RViz cannot locate the point cloud in world space.
+#        Node(
+#            package='tf2_ros',
+#            executable='static_transform_publisher',
+#            name='lidar_tf_publisher',
+#            output='screen',
+#            arguments=[
+#                '--x',          '1.0',
+#                '--y',          '0.0',
+#                '--z',          '0.15',
+#                '--roll',       '0.0',
+#                '--pitch',      '0.0',
+#                '--yaw',        '0.0',
+#                '--frame-id',   'world',
+#                '--child-frame-id', 'lidar_3d_v2/link/lidar',
+#            ],
+#        ),
+
+        Node(
+            package='tf2_ros',
+            executable='static_transform_publisher',
+            name='camera_tf_publisher',
+            arguments=[
+                '--x', '10.0',
+                '--y', '0.5',
+                '--z', '0.1',
+                '--roll', '0.0',
+                '--pitch', '0.0',
+                '--yaw', '3.14159',
+                '--frame-id', 'world',
+                '--child-frame-id', 'ground_camera/link/camera',
+            ],
+        ),
+
+
+        # Static TF: world → radar_link
+        # Must match the radar spawn pose in arpo_gazebo gz.launch.py
+        # (x=0, y=0, z=1, no rotation) and the plugin's <frame_id> in
+        # arpo_description/models/radar/model.sdf. The radar looks along +X.
+        Node(
+            package='tf2_ros',
+            executable='static_transform_publisher',
+            name='radar_tf_publisher',
+            output='screen',
+            arguments=[
+                '--x',          '0.0',
+                '--y',          '0.0',
+                '--z',          '1.0',
+                '--roll',       '0.0',
+                '--pitch',      '0.0',
+                '--yaw',        '0.0',
+                '--frame-id',   'world',
+                '--child-frame-id', 'radar_link',
             ],
         ),
     ])
