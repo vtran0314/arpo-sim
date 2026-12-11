@@ -63,14 +63,30 @@ def generate_launch_description():
             name='lidar_tf_publisher',
             output='screen',
             arguments=[
-                '--x',          '1.0',
+                '--x',          '10.0',
                 '--y',          '0.0',
-                '--z',          '0.15',
+                '--z',          '0.1',
                 '--roll',       '0.0',
                 '--pitch',      '0.0',
                 '--yaw',        '0.0',
                 '--frame-id',   'world',
                 '--child-frame-id', 'lidar_3d_v2/link/lidar',
+            ],
+        ),
+
+        Node(
+            package='tf2_ros',
+            executable='static_transform_publisher',
+            name='camera_tf_publisher',
+            arguments=[
+               '--x', '10.0',
+                '--y', '0.5',
+                '--z', '0.1',
+                '--roll', '0.0',
+                '--pitch', '0.0',
+                '--yaw', '0.0',
+                '--frame-id', 'world',
+                '--child-frame-id', 'ground_camera/link/camera',
             ],
         ),
 

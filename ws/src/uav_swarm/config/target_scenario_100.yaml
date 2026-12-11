@@ -1,0 +1,517 @@
+# ARPO stress scenario: 100 drones (50 friendly + 50 adversarial).
+# Generated programmatically. Larger spawn region (+-500m) + tolerance (2m)
+# to keep 100 simultaneous MAVROS streams tractable.
+# NOTE: requires FSS to spawn 100 drones — heavy on CPU/GPU. Start headless
+# (gz sim -s) if GUI lags: `gz sim -s -r arpo_world.sdf`.
+
+scenario:
+  name: arpo_100_mixed_swarm
+  world_name: arpo
+  target: {x: 0.0, y: 0.0, z: 30.0}
+  spawn_region:
+    min: {x: -500.0, y: -500.0, z: 10.0}
+    max: {x: 500.0, y: 500.0, z: 120.0}
+  sim_tick_rate: 20.0
+  waypoint_tolerance: 2.0
+  random_seed: 2026
+  drones:
+  - id: uav1
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav2
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav3
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav4
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav5
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav6
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav7
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav8
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav9
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav10
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav11
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav12
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav13
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav14
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav15
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav16
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav17
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav18
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav19
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav20
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav21
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav22
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav23
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav24
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav25
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav26
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav27
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav28
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav29
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav30
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav31
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav32
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav33
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav34
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav35
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav36
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav37
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav38
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav39
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav40
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav41
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav42
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav43
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav44
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav45
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav46
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav47
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav48
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav49
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav50
+    role: friendly
+    speed: {min: 2.0, max: 4.0}
+    altitude: {min: 60.0, max: 120.0}
+    on_finish: hold
+  - id: uav51
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav52
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav53
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav54
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav55
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav56
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav57
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav58
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav59
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav60
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav61
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav62
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav63
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav64
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav65
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav66
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav67
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav68
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav69
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav70
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav71
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav72
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav73
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav74
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav75
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav76
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav77
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav78
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav79
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav80
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav81
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav82
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav83
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav84
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav85
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav86
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav87
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav88
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav89
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav90
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav91
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav92
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav93
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav94
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav95
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav96
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav97
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav98
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav99
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
+  - id: uav100
+    role: adversarial
+    speed: {min: 1.0, max: 5.5}
+    altitude: {min: 10.0, max: 40.0}
+    on_finish: loop
