@@ -60,7 +60,7 @@ def make_spawn_actions(context):
              '--reqtype', 'gz.msgs.EntityFactory',
              '--reptype', 'gz.msgs.Boolean',
              '--req', f'sdf_filename: "{models_dir}/rgbd_camera/model.sdf", '
-                        'pose: {position: {x: 10, y: 0.5, z: 0.1}, orientation: {x: 0, y: 0, z: 0.7071, w: -0.7071}}',
+             'pose: {position: {x: 10, y: 0.5, z: 0.1}, orientation: {x: 0, y: 0, z: 0.7071, w: -0.7071}}',
              '--timeout', '5000'],
         output='screen',
     )
