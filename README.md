@@ -1,14 +1,12 @@
 # arpo-sim
 
-A Dockerised ROS 2 Lyrical Luth + Gazebo Jetty environment for swarm simulation using [FastSwarmSim](https://github.com/shupx/FastSwarmSim).
+A Dockerised ROS 2 Lyrical Luth + Gazebo Jetty environment for swarm drone simulation using [FastSwarmSim](https://github.com/shupx/FastSwarmSim). The simulation is modelled inside Gillette Stadium with a ground-based lidar and RGB camera sensor station.
 
 | Component | Version |
 |---|---|
 | Base image | `osrf/ros:lyrical-desktop` (Ubuntu 26.04) |
 | ROS 2 | Lyrical Luth |
-| Gazebo | Jetty (installed through `ros-lyrical-ros-gz`) |
-
-The ROS distro is set by the `ROS_DISTRO` build argument in the `Dockerfile` and the compose files.
+| Gazebo | Jetty (via `ros-lyrical-ros-gz`) |
 
 ---
 
@@ -17,14 +15,20 @@ The ROS distro is set by the `ROS_DISTRO` build argument in the `Dockerfile` and
 | Requirement | Notes |
 |---|---|
 | Docker + Docker Compose | v2.x recommended |
-| NVIDIA GPU + drivers | Linux only: the container uses the NVIDIA runtime for Gazebo rendering |
+| NVIDIA GPU + drivers | Linux only — the container uses the NVIDIA runtime for Gazebo rendering |
 | X11 display server | Linux: native. Windows: WSL2 + WSLg (see `docker-installation-guide-windows.docx`). macOS: XQuartz |
 
 ---
 
-## First-time startup
+## First-time setup
 
-The first `docker compose up` automatically clones FastSwarmSim, installs ROS dependencies, and builds the workspace. **This takes several minutes.**
+The first `docker compose up` automatically clones FastSwarmSim, installs all ROS dependencies via `rosdep`, and builds the full workspace with `colcon`. **This takes several minutes.**
+
+The container's `.bashrc` automatically sources ROS and the workspace on every new shell — no manual sourcing needed. However, if you rebuild packages with `colcon build` inside an existing shell session, re-source to pick up the changes:
+
+```bash
+source ~/ws/install/setup.bash
+```
 
 ---
 
@@ -36,7 +40,7 @@ The first `docker compose up` automatically clones FastSwarmSim, installs ROS de
 xhost +local:docker
 ```
 
-> **Note:** This grants X11 access only to the local `docker` user. For this to work, your host user must be in the `docker` group. If you get permission errors running Docker commands or the GUI fails to open, check with:
+> **Note:** This grants X11 access to the local Docker user. Your host user must be in the `docker` group. Check with:
 > ```bash
 > groups $USER
 > ```
@@ -45,54 +49,44 @@ xhost +local:docker
 > sudo usermod -aG docker $USER
 > ```
 
-### 2. Start the container
+### 2. Build and start the container
+
+First run — build the image before starting:
+
+```bash
+docker compose build
+docker compose up -d
+```
+
+Subsequent starts (image already built):
 
 ```bash
 docker compose up -d
-docker exec -it fusion-sim bash
 ```
 
-### 3. Source the environment (inside the container)
+### 3. Launch the simulation
+
+Open a shell into the container:
 
 ```bash
-source ~/ws/source-env.sh
+docker compose exec sim bash
 ```
 
-> Must be `source`d, not executed directly, so the exports persist in your shell.
-
-### 4. Start Gazebo and load models
+Start Gazebo, the ROS 2 bridges, FastSwarmSim, pathing nodes, and keyboard control with a single command:
 
 ```bash
-~/ws/start-gazebo.sh
+ros2 launch uav_swarm auto_drone.launch.py num_uavs:=1
 ```
 
-This launches Gazebo in the background, waits until it is ready, then spawns the Gillette Stadium and iris drone models automatically.
+Replace `num_uavs:=1` with however many drones you want. Drones spawn 3 m apart along the X axis. A keyboard control window opens automatically in a separate `xterm`.
 
-### 5. Launch the ROS 2 bridge (new terminal)
-
-Open a second shell into the container:
-
-```bash
-docker exec -it arpo-sim bash
-source ~/ws/source-env.sh
-ros2 launch arpo_gz_bridge sim.launch.py
-```
-
-Optional arguments:
-
-```bash
-ros2 launch arpo_gz_bridge sim.launch.py world_name:=default model_name:=iris_drone
-```
-
-### 6. Control the drone (new terminal)
-
-Open a third shell:
-
-```bash
-docker exec -it arpo-sim bash
-source ~/ws/source-env.sh
-ros2 run fss_px4_sim keyboard_control_ros2
-```
+| Key | Action |
+|---|---|
+| `T` | Arm |
+| `O` | Switch to OFFBOARD mode |
+| `W` / `S` | Pitch forward / back |
+| `A` / `D` | Roll left / right |
+| `Q` / `E` | Yaw left / right |
 
 ---
 
@@ -100,18 +94,17 @@ ros2 run fss_px4_sim keyboard_control_ros2
 
 See `docker-installation-guide-windows.docx` for the full setup guide.
 
-Once WSL2 is configured, use the Windows compose file instead:
+Once WSL2 is configured, use the Windows compose file:
 
 ```bash
+docker compose -f docker-compose-window.yml build
 docker compose -f docker-compose-window.yml up -d
-docker exec -it fusion-sim bash
+docker compose -f docker-compose-window.yml exec sim bash
 ```
 
-> **Note:** On Windows the container is named `fusion-sim`, not `arpo-sim`. Use `docker exec -it fusion-sim bash` wherever the Linux steps say `docker exec -it arpo-sim bash`.
+Then follow step 3 above inside the container.
 
-Then follow steps 3–6 above inside the container.
-
-To stop it, pass the same compose file:
+To stop:
 
 ```bash
 docker compose -f docker-compose-window.yml stop
@@ -121,19 +114,20 @@ docker compose -f docker-compose-window.yml stop
 
 ## macOS
 
-1. Install [XQuartz](https://www.xquartz.org/), open its **Settings > Security** and enable **Allow connections from network clients**, then log out and back in.
-2. In Docker Desktop (4.34 or later), enable host networking under **Settings > Resources > Network**.
-3. Allow the container to use the display, then start it with the macOS compose file:
+1. Install [XQuartz](https://www.xquartz.org/), open **Settings > Security**, enable **Allow connections from network clients**, then log out and back in.
+2. In Docker Desktop (4.34+), enable host networking under **Settings > Resources > Network**.
+3. Allow display access and start the container:
 
 ```bash
 xhost + 127.0.0.1
+docker compose -f docker-compose-mac.yml build
 docker compose -f docker-compose-mac.yml up -d
-docker exec -it arpo-sim bash
+docker compose -f docker-compose-mac.yml exec sim bash
 ```
 
-Then follow steps 3–6 above inside the container. There is no GPU passthrough on macOS, so Gazebo renders in software (`LIBGL_ALWAYS_SOFTWARE=1`) and will be slower than on Linux.
+Then follow step 3 above inside the container. There is no GPU passthrough on macOS — Gazebo renders in software (`LIBGL_ALWAYS_SOFTWARE=1`) and will be slower than on Linux.
 
-To stop it:
+To stop:
 
 ```bash
 docker compose -f docker-compose-mac.yml stop
@@ -147,7 +141,21 @@ docker compose -f docker-compose-mac.yml stop
 docker compose stop
 ```
 
-> **Note:** Use `stop`, not `down`. `docker compose down` removes the container, which means the next start will re-run the full setup (clone, rosdep install, colcon build). `stop` preserves the container so you can resume quickly with `docker compose start`.
+> **Important:** Use `stop`, not `down`. `docker compose down` removes the container — the next start re-runs the full setup (clone, rosdep, colcon build) which takes several minutes. `stop` preserves the container so you can resume instantly with `docker compose start`.
+
+---
+
+## Available sensors
+
+Both sensors spawn automatically at the ground station alongside the simulation.
+
+| Sensor | ROS 2 topic | Message type | Notes |
+|---|---|---|---|
+| 3D LiDAR | `/lidar/scan/points` | `sensor_msgs/msg/PointCloud2` | 16-channel, 10 Hz, FOV 0°–30° vertical |
+| RGB Camera | `/camera/image` | `sensor_msgs/msg/Image` | 1280×720, 30 Hz, 60° horizontal FOV |
+| Camera info | `/camera/camera_info` | `sensor_msgs/msg/CameraInfo` | Intrinsics for `/camera/image` |
+
+TF frames published: `world → lidar_3d_v2/link/lidar`, `world → ground_camera/link/camera`, `world → map`.
 
 ---
 
@@ -155,19 +163,21 @@ docker compose stop
 
 ```
 .
-├── Dockerfile                          # ROS 2 Lyrical + Gazebo Jetty image
-├── docker-compose.yml                  # Linux (NVIDIA GPU)
-├── docker-compose-window.yml           # Windows WSL2 + WSLg
-├── docker-compose-mac.yml              # macOS (XQuartz, software rendering)
-├── entrypoint.sh                       # Auto-installs FastSwarmSim on first run
+├── Dockerfile                               # ROS 2 Lyrical + Gazebo Jetty image
+├── docker-compose.yml                       # Linux (NVIDIA GPU)
+├── docker-compose-window.yml                # Windows WSL2 + WSLg
+├── docker-compose-mac.yml                   # macOS (XQuartz, software rendering)
+├── entrypoint.sh                            # First-time setup: clone FSS, rosdep, colcon build
 ├── docker-installation-guide-windows.docx
 └── ws/
-    ├── source-env.sh                   # Sets GZ_SIM_RESOURCE_PATH and sources ROS + workspace setup files
-    ├── start-gazebo.sh                 # Starts Gazebo, waits for readiness, then spawns models
-    ├── models/
-    │   ├── gillette_stadium/           # Stadium SDF model
-    │   └── iris_drone/                 # Iris quadrotor SDF model
     └── src/
-        └── arpo_gz_bridge/             # ROS 2 package: bridges FastSwarmSim pose → Gazebo set_pose
-            └── launch/sim.launch.py    # Launches FSS single-drone + pose bridge node
+        ├── FastSwarmSim/                    # 3rd party — auto-cloned by entrypoint
+        ├── uav_interface/                   # C++ service definitions (SetPathMode.srv)
+        ├── uav_swarm/                       # Autonomous square-path node + keyboard interface
+        └── arpo/
+            ├── arpo_description/            # Gazebo model SDFs + meshes (drone, stadium, lidar, camera)
+            ├── arpo_gazebo/                 # World SDF + Gazebo launch (spawns N drones, lidar, camera)
+            ├── arpo_bringup/                # Top-level launch
+            ├── arpo_gz_bridge/              # C++ pose bridge + sensor bridge (lidar, camera)
+            └── arpo_mission/                # Waypoint/mission control
 ```
